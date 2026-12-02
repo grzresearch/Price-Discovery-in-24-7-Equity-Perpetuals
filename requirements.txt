@@ -1,0 +1,9 @@
+# Tested with Python 3.14
+pandas>=3.0
+numpy>=2.4
+pyarrow>=26.0
+duckdb>=1.5
+statsmodels>=0.14
+matplotlib>=3.10
+# only for marketdb/build/download_reservoir.py
+boto3

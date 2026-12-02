@@ -1,0 +1,234 @@
+%% When Wall Street Sleeps: Price Discovery in 24/7 Equity Perpetuals
+%% Two-column Elsevier layout. Results from paper/results (sample 15 Dec 2025 - 23 Oct 2026); figures from make_story_figures.py.
+\documentclass[5p,times,authoryear]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage[hyphens]{url}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+% Reference list: DOIs as https://doi.org links, no "URL:" prefix, ragged right so long links break cleanly
+\newcommand*{\DOIprefix}{}
+\newcommand*{\doi}[1]{\url{https://doi.org/#1}}
+\newcommand*{\URLprefix}{}
+\urlstyle{same}
+\def\bibfont{\raggedright}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\HL}{\mathit{HL}}
+\newcommand{\CME}{\mathit{CME}}
+\definecolor{boxbg}{RGB}{250,243,232}
+\newcommand{\takeaway}[1]{\par\smallskip\noindent\colorbox{boxbg}{\parbox{\dimexpr\columnwidth-2\fboxsep}{\small\textbf{In short:} #1}}\par\smallskip}
+
+\journal{Finance Research Letters}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{When Wall Street Sleeps: Price Discovery in 24/7 Equity Perpetuals}
+
+\author{Gregor Albiez\corref{cor1}}
+\ead{gregor.albiez@students.fhnw.ch}
+\cortext[cor1]{Corresponding author.}
+\address{School of Business, FHNW University of Applied Sciences and Arts Northwestern Switzerland, Basel, Switzerland}
+
+\begin{abstract}
+New York's regular session trades US stocks for 32.5 hours a week. Since October 2025, Hyperliquid has listed perpetual futures on the same stocks, on indices and on metals, and they trade for all 168. We use every Hyperliquid trade, CME futures ticks and US minute bars from December 2025 to October 2026 to ask who discovers prices, and when. During New York trading hours, Hyperliquid follows: the CME moves first on every day in our tick sample, by about 0.6 seconds. Over the weekend, the roles reverse. Hyperliquid's price shortly before the CME reopens on Sunday explains 63--78\% of the variation in the reopening gap and calls the direction of every gap above 100\,bp, but it tends to move too far: on average only 55--72\% of a weekend move survives the reopen. For stocks and ETFs the signal is weaker: Hyperliquid's weekend price explains 14\% of the variation in the Monday opening gap before the CME reopens and 24\% by Sunday evening.
+\end{abstract}
+
+\begin{keyword}
+price discovery \sep 24/7 trading \sep perpetual futures \sep Hyperliquid \sep weekend trading
+\JEL G12 \sep G14 \sep G15
+\end{keyword}
+
+\end{frontmatter}
+
+%% ===========================================================================
+\section{A weekend in April}
+
+At 17:00 New York time on Friday, 10 April 2026, the CME closed its Nasdaq-100 futures for the weekend. Hyperliquid did not close. Over the next 49 hours its XYZ100 perpetual kept trading, a contract on Trade.xyz's index of 100 large non-financial companies listed on US exchanges, which trades at the level of the Nasdaq-100. Shortly before the CME reopened, it stood 1.9\% below its Friday level (Fig.~\ref{fig:path}). When the CME reopened at 18:00 on Sunday, Nasdaq-100 futures opened 1.4\% lower. Traders on Hyperliquid had priced the move hours before the reference market could, mostly between Saturday evening and Sunday morning, and they had gone too far.
+
+This weekend was the largest in our index sample, but its pattern is typical. \citet{french1986} showed that prices move far more during trading hours than over weekends and holidays, mainly because trading itself reveals information. That raises an old question in a new setting: if one market trades while the others sleep, does it discover prices, or does it only guess? Since October 2025, Hyperliquid's HIP-3 standard lets third parties list perpetual futures that never close, among them futures on US stocks, equity indices and commodities \citep{hip3}. HIP-3 markets grew from 12\% of Hyperliquid's perpetual volume in January 2026 to 32\% in October 2026, and one deployer, Trade.xyz, accounts for 95\% of their volume over our sample.
+
+The weekend gives us a natural experiment (Fig.~\ref{fig:clock}). From Friday evening to Sunday evening, New York and the CME are closed, and Trade.xyz's oracle is fed by Hyperliquid's own order book. Nobody can copy a price from Chicago or New York, because there is none. When the CME reopens on Sunday and New York on Monday, the first traded prices show whether Hyperliquid's weekend price contained information.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{f1_clock.pdf}
+\caption{The weekly clock (ET). New York trades stocks on weekdays (dark: regular session 09:30--16:00; light: pre- and post-market 04:00--20:00); overnight venues add 20:00--04:00 from Sunday to Thursday. CME index futures trade from Sunday 18:00 to Friday 17:00 with a daily one-hour break. Hyperliquid trades around the clock. Trade.xyz's stock oracle follows these US prices from Sunday 20:05 (20:00 before 13 August 2026) to Friday 20:00; in between, it is formed from Hyperliquid's own order book. Shaded: neither the CME nor the New York exchanges trade (Friday 20:00 to Sunday 18:00). The index test runs from the CME close on Friday 17:00 to its reopening on Sunday 18:00, the stock test from the New York close on Friday to Sunday 20:00, while the stock oracle is still internal.}\label{fig:clock}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{f2_weekend_path.pdf}
+\caption{One weekend, 10--12 April 2026. Hyperliquid's XYZ100 perpetual (1-minute closes) and CME Nasdaq-100 futures, in basis points from their Friday 17:00 ET levels. Hyperliquid had moved $-188$\,bp by Sunday 17:55; the CME reopened at $-140$\,bp. The direction was right, the size was too large.}\label{fig:path}
+\end{figure*}
+
+We find a clear division of labour. During New York trading hours, Hyperliquid follows the CME, by about 0.6 seconds. Over the weekend, the roles reverse: Hyperliquid's last price before the CME reopens explains 63--78\% of the variation in the reopening gap of the S\&P~500, Nasdaq-100 and silver futures, most of it already by Sunday noon. But weekend prices tend to move too far, and for stocks and ETFs they explain much less of the Monday gap: 14\% before the CME reopens and 24\% by Sunday evening.
+
+We add to the literature on cross-market price discovery \citep{hasbrouck1995,baillie2002,yan2010,putnins2013} a venue that never closes, and to work on trading outside regular hours \citep{barclay2003} and on crypto markets \citep{alexander2020,makarov2020} a traded weekend. Closest to us, a Blockworks Research report funded by the Hyperliquid Policy Center \citep{devens2026} finds the last internal weekend price closer to the reopening than the pre-closure price in 70.7\% of 614 market-weekends. We score against traded reopening prices rather than oracle prints, compare Hyperliquid with the New York pre-market, and add tick-level evidence for market hours.
+
+%% ===========================================================================
+\section{A market that never closes}
+
+Hyperliquid runs its order books, matching and margining on its own blockchain. Its perpetual futures have no expiry date (a deployer can, however, halt a market and settle it); an hourly funding payment pulls each of them towards an oracle price. HIP-3, activated on 13 October 2025, lets a deployer who stakes 500,000 HYPE list perpetuals on its own ``dex'' and set their oracle prices, leverage limits and an additional fee \citep{hip3}. Our data contain nine such dexes; Trade.xyz is by far the largest.
+
+Fig.~\ref{fig:clock} shows why the timing matters \citep{tradexyz}. For stocks and ETFs, Trade.xyz's oracle follows US prices, including overnight venues, from Sunday 20:05 (20:00 before 13 August 2026) to Friday 20:00 ET. For its two US index perpetuals (SP500 and XYZ100), it follows the cash index from 09:30 to 16:00 and carry-adjusted index futures at other CME hours (before 19 February 2026, XYZ100 followed Nasdaq-100 futures at all hours); for gold and silver it follows spot prices. Both are external from Sunday 18:00 to Friday 17:00 ET, apart from a daily break from 17:00 to 18:00. Outside these hours the oracle is \emph{internal}: it moves only when Hyperliquid's impact bid rises above it or its impact ask falls below it, and closes that gap through an exponential moving average with a time constant of one hour (30 minutes since 30 April 2026). During the week, oracle and funding tie the perpetual to New York or Chicago, so the only open question is who moves first. Over the weekend there is no outside anchor, and the perpetual is free to find a new level. The main guard rails are \emph{discovery bounds}, which keep the mark price within a band of roughly $\pm 1/(\text{maximum leverage})$ around the last external price: currently $\pm$2\% for SP500, $\pm$3.5\% for XYZ100, $\pm$4\% for gold and silver and $\pm$5\% or $\pm$10\% for single stocks. Until March 2026 these bands were hard caps; since then they can re-anchor once or twice per direction when the oracle reaches 90\% of the band, and some stock bands changed during our sample.
+
+%% ===========================================================================
+\section{Data and two yardsticks}
+
+We built our own research database (Parquet files queried with DuckDB) that combines two sources. The first is every fill on Hyperliquid's main dex and its nine HIP-3 dexes, 2.55 billion fills (1.28 billion trades) with millisecond timestamps in our sample period, from Hydromancer's free Reservoir dataset \citep{reservoir}. The second is a commercial historical data set with CME trade ticks (microsecond timestamps) for E-mini S\&P~500 (ES), E-mini Nasdaq-100 (NQ), silver (SI) and gold (GC) futures, and one-minute bars for US stocks and ETFs. The sample runs from 15 December 2025 to 23 October 2026 (Table~\ref{tab:sample}). The CME ticks end on 16 October 2026 (8 October for the metals), the gold ticks start on 20 July 2026, and the SP500 perpetual trades from 18 March 2026.
+
+\begin{table}[t]
+\centering
+\caption{What we compare}\label{tab:sample}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.55cm}L>{\raggedright\arraybackslash}p{1.45cm}r@{}}
+\toprule
+Group & Hyperliquid markets & Reference & Sample \\
+\midrule
+Tick markets & SP500, XYZ100, SILVER, GOLD & ES, NQ, SI, GC ticks & 455 mkt-days \\
+Index perps & 8 perpetuals of four deployers & SPY, QQQ, IWM & 160 wknds \\
+Foreign & EWY, EWJ, EWT, TSM, BABA (control EWZ) & same ticker & 125 wknds \\
+Crypto-linked & COIN, MSTR, HOOD, CRCL & same ticker & 146 wknds \\
+US large caps & 14 stocks, e.g. NVDA, TSLA, AAPL & same ticker & 505 wknds \\
+Cross-section & 144 stock, ETF and index pairs & same ticker or ETF & 12,480 nights \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\begin{minipage}{\columnwidth}\footnotesize\emph{Note:} Median Hyperliquid volume is \$43--216m a day in the tick markets. Market-days (mkt-days) count each tick market and trading day once. Weekends (wknds) have prices on both sides; 879 of them also have a Hyperliquid price on Sunday evening. The weekend test of the tick markets uses 86 clean weekends (Section~\ref{sec:weekend}).\end{minipage}
+\end{table}
+
+\paragraph{Yardstick 1: who moves first} When both markets trade, we ask which price moves first. We measure the lead directly with the \citet{hayashi2005} correlation of tick returns at lags of up to $\pm$5 seconds on a 50\,ms grid \citep{hoffmann2013,huth2014}, which uses each market's own trade times and needs no common sampling grid. As a second view, we fit a vector error correction model to one-second log prices for each day and compute each market's information share (IS) and component share (CS) \citep{gonzalo1995,hasbrouck1995,baillie2002}. Both mix how quickly a market impounds new information with how little transitory noise it carries; the information leadership share combines them so that the noise part cancels \citep{yan2010,putnins2013}:
+\begin{equation}
+\mathit{ILS} = \frac{\mathit{IL}_{\HL}}{\mathit{IL}_{\HL} + \mathit{IL}_{\CME}}, \quad \mathit{IL}_{\HL} = \left| \frac{\mathit{IS}_{\HL}}{\mathit{IS}_{\CME}} \cdot \frac{\mathit{CS}_{\CME}}{\mathit{CS}_{\HL}} \right|,
+\end{equation}
+An ILS above 0.5 means Hyperliquid leads.
+
+\paragraph{Yardstick 2: who saw the reopening coming} When the reference market is closed, we score Hyperliquid's move against the opening gap that followed:
+\begin{equation}
+\mathit{gap}_i = a + b\, x_i + e_i ,
+\end{equation}
+where $\mathit{gap}_i$ is the reopening price over the last price before the close and $x_i$ is Hyperliquid's move over the same night, both in basis points. This is the unbiasedness regression of \citet{biais1999} and \citet{barclay2003}. With $a = 0$ and $b = 1$ the forecast is unbiased; with $b < 1$ only a fraction $b$ of Hyperliquid's move survives the reopen on average: its price overshoots, or carries noise that the reopen removes. $R^2$ says how much of the variation in the gaps Hyperliquid's move explains. Standard errors are clustered by date.
+
+%% ===========================================================================
+\section{Market hours: Hyperliquid follows}
+
+The answer is unambiguous. On every one of the 455 market-days (191 trading days) in the four tick markets, the CME moves first (Fig.~\ref{fig:lead}a). The median lead is 550\,ms for the Nasdaq-100, 650\,ms for the S\&P~500 and silver, and 900\,ms for gold. Hyperliquid's median leadership share lies between 0.07 (gold) and 0.39 (silver) and stays below one half on 77--95\% of market-days (Fig.~\ref{fig:lead}b). For the two index pairs, this fits \citet{hasbrouck2003}, who finds that most price discovery for the S\&P~500 and Nasdaq-100 takes place in the E-mini futures.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{f3_lead.pdf}
+\caption{Who moves first during market hours (09:30--16:00 ET). Each dot is one market-day (455 in all); black bars are medians. (a) Lag at which the Hayashi--Yoshida correlation of tick returns peaks, with CME timestamps as recorded: up to 10 April 2026 they run about 400\,ms late, which produces the cluster near 250\,ms; eight days lie beyond the plotted range. (b) Hyperliquid's information leadership share from a one-second VECM; values above 0.5 would mean Hyperliquid leads.}\label{fig:lead}
+\end{figure}
+
+Is 0.6 seconds slow? It is about the same as the lag of Hyperliquid's own bitcoin perpetual behind Binance spot (600--650\,ms), so it looks like a property of the venue, not of stocks. Single stocks and ETFs tell the same story at minute frequency: Hyperliquid's return correlates with New York's return in the previous minute (group medians 0.09--0.19), but New York's return hardly correlates with Hyperliquid's previous minute (group medians $-$0.002 to 0.008); the asymmetry holds in all 31 pairs. The result survives dropping announcement days, keeping only days with above-median Hyperliquid activity, keeping only the first 30, 60 or 90 minutes after the open (except gold in the first 30 minutes: ILS 0.67 on 10 days), correcting the CME clock up to 10 April 2026, using the perpetuals of other deployers, and splitting XYZ100 at its oracle change on 19 February 2026.
+
+\takeaway{When New York and Chicago are open, Hyperliquid listens. It adds access for its users, not information.}
+
+%% ===========================================================================
+\section{Overnight: the pre-market knows more}
+
+Weeknights are a first test. Hyperliquid trades through the night, so does it anticipate the New York open? At 09:29 its price anticipates the opening gap almost one for one (slope 1.00, $R^2$ 0.99 over 4,318 pair-nights). But that is not leadership, because New York's own pre-market, which trades from 04:00, does even better ($R^2$ 1.00 on the 3,458 nights with pre-market prices). In a horse race between the two, the pre-market takes a weight of 0.84 and Hyperliquid 0.16. By 09:29 most overnight news has already been traded in New York.
+
+%% ===========================================================================
+\section{The weekend: Hyperliquid discovers prices}\label{sec:weekend}
+
+The weekend is different, because nothing else trades. Hyperliquid's move from Friday 17:00 to Sunday 17:55 explains 77\% (S\&P~500), 78\% (Nasdaq-100) and 63\% (silver) of the variation in the CME's Sunday reopening gap (Fig.~\ref{fig:weekend}a). Its sign is right for all 15 gaps above 100\,bp. The sample has 86 clean weekends. We leave out gold, and silver from 11 September 2026, because the CME's 1-ounce gold futures have traded at weekends since 24 July 2026 and its 100-ounce silver futures since September \citep{reuters2026}. We also drop filler prints with whole-second timestamps from the CME data, and seven silver weekends with fewer than 100 CME trades in the hour before the close or after the reopen, mostly in April and May 2026.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{f4_weekend_index.pdf}
+\caption{Weekend price discovery in the index and silver perpetuals. (a) Each dot is one of 86 clean weekends (S\&P~500 24, Nasdaq-100 38, silver 24); open circles mark the two weekends on which the move reached at least 90\% of the discovery bound. The solid line is the pooled fit. (b) $R^2$ of the reopening gap on Hyperliquid's move up to each point in time; the time axis is not to scale. Solid lines score the CME reopening on Sunday 18:00 ET, the dotted line the Monday open of stocks and ETFs. For stocks, panel (b) accepts Hyperliquid prices up to one hour old (910--934 weekends), so its last value (0.23) differs slightly from the main estimate (0.24, 879 weekends).}\label{fig:weekend}
+\end{figure*}
+
+\paragraph{The size of the move} The slopes are 0.69, 0.72 and 0.55, all significantly below one ($t$ = 3.6--5.5). On average the CME reopens only 55--72\% of the way to Hyperliquid's weekend price, as in the April weekend of Fig.~\ref{fig:path}; \citet{devens2026} also finds a slope below one (0.83), scored against oracle prints after the reopening. Two caveats apply. First, the first CME trade after the reopening is often stale or noisy. Against the median price of the first minute the slopes are 0.72, 0.82 and 0.90, and only the S\&P~500 and Nasdaq-100 stay significantly below one. Second, each slope is close to the market's $R^2$, which is what noise in the weekend price would produce, rather than a systematic overreaction. The regression constants ($-10$ to $-17$\,bp) add a small upward drift: on an average index weekend, the perpetual ends about 15\,bp above the reopening price. Drift and noise matter most on quiet weekends. For the two indices the median absolute error of Hyperliquid's forecast (18 and 24\,bp) exceeds that of the Friday close (14 and 16\,bp), although Hyperliquid is closer on 78\% (S\&P~500) and 55\% (Nasdaq-100) of the weekends with a gap of at least 5\,bp. For silver, whose gaps are larger, Hyperliquid cuts the median error from 75 to 52\,bp.
+
+\paragraph{The timing} Most of the information arrives late in the weekend. At Saturday noon Hyperliquid's move explains only 2\%, 12\% and 23\% of the variation in the reopening gap; by Sunday noon it explains 75\%, 69\% and 48\% (Fig.~\ref{fig:weekend}b). The weekend price builds up as news arrives, which is what price discovery should look like.
+
+\takeaway{Over the weekend, Hyperliquid is where index and silver prices are formed. It gets the direction right but tends to move too far.}
+
+%% ===========================================================================
+\section{Stocks and ETFs: a weaker signal}
+
+Stocks and ETFs are a harder test. Their oracle stays internal until Sunday 20:00 (20:05 since 13 August 2026), so we take Hyperliquid's last trade before 20:00 as the last internal weekend price and score it against the New York open on Monday, 13.5 hours later. It explains 24\% of the variation in the Monday gap, with a slope of 0.70 (Fig.~\ref{fig:stocks}). It beats the Friday close on only 54\% of weekends, but calls the direction of 71\% of gaps above 100\,bp. That price is not a pure weekend price, though: by 20:00 the CME's index futures have traded for two hours. Hyperliquid's last price before the CME reopens, at 17:55, explains only 14\% (843 weekends; 14\% against 23\% on the 814 weekends with both prices), and the rise after 18:00 appears in each of the four main groups. Much of the Monday gap simply arrives later: with Asian trading, company news and the pre-market. Exchange holidays, most of which extend a weekend, look similar ($R^2$ 0.23 over 201 pair-nights, slope 0.60).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{f5_stocks.pdf}
+\caption{Stocks, ETFs and index perpetuals: Hyperliquid's move from the Friday close to its last trade before Sunday 20:00 ET against the Monday opening gap in New York (index perpetuals against SPY, QQQ or IWM). 879 weekends of 32 pairs, 156 of them from index perpetuals. Dashed: 45° line; solid: fitted line.}\label{fig:stocks}
+\end{figure}
+
+Could the discovery bounds hide information by capping large moves? Rarely. Against Trade.xyz's current bounds, only two of its stock and ETF weekends came within 10\% of their bound. One is EWZ on the weekend of 2 October 2026: Hyperliquid stopped at its +5.0\% bound, and EWZ opened 11.9\% higher on Monday. Dropping both weekends changes $R^2$ by less than 0.01.
+
+\takeaway{For stocks and ETFs, the weekend price carries a weaker signal: it explains 14\% of the variation in the Monday gap before the CME reopens and 24\% by Sunday evening.}
+
+%% ===========================================================================
+\section{Where does Hyperliquid matter most?}
+
+We expected Hyperliquid to matter most for stocks whose news arrives while New York sleeps: Asian-exposed ETFs and ADRs (EWY, EWJ, EWT, TSM, BABA) and crypto-linked stocks (COIN, MSTR, HOOD, CRCL), with EWZ as a control. The data say no. When each group gets its own constant and its own weights on Hyperliquid and the pre-market, neither group's weight on Hyperliquid differs significantly from that of US large caps on weeknights (crypto-linked $+$0.09, $p$ = 0.34; foreign 0.00, $p$ = 0.98), and neither group's weekend slope does ($p$ = 0.71 and 0.99). Timing may be one reason: the internal stock price ends on Sunday at 20:00, within an hour of the Tokyo and Seoul opens.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{f6_h4.pdf}
+\caption{Hyperliquid's weight beyond the New York pre-market on weeknights ($b_{\HL}$ in $\mathit{gap} = a + b_{\HL}\,\mathit{hl} + b_{\mathit{PM}}\,\mathit{pm} + e$) for 76 pairs, against the stock's New York dollar volume. Line: simple fit (slope $-0.097$).}\label{fig:h4}
+\end{figure}
+
+We also expected Hyperliquid's role to grow with its own liquidity. Again no: across 76 pairs, its weight beyond the pre-market does not rise with its own volume outside New York hours ($p$ = 0.36). It falls with New York's dollar volume instead ($-$0.113 per $\log_{10}$ unit, holding Hyperliquid's own volume and the group dummies fixed, $p < 0.001$; the simple fit in Fig.~\ref{fig:h4} has a slope of $-$0.097). Hyperliquid matters most where New York is thin, not where Hyperliquid is deep. Part of this may be mechanical: in thin names the last pre-market trade is often old, which leaves more of the gap to Hyperliquid.
+
+%% ===========================================================================
+\section{What it means}
+
+Table~\ref{tab:score} sums up. During New York trading hours, Hyperliquid's equity perpetuals follow the CME and New York, by about 0.6 seconds. When those markets are closed, the perpetuals become the place where prices are formed: their price explains most of the variation in the CME's Sunday reopening gap and a smaller part of the Monday opening of stocks and ETFs, with the right sign for every large CME gap and 71\% of large stock gaps, but it tends to move too far. The answer to our question is therefore clear for market hours, where Hyperliquid follows, and more nuanced for closed markets, where it leads with a noisy price.
+
+\begin{table}[t]
+\centering
+\caption{Who discovers the price, and when}\label{tab:score}
+\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{1.55cm}L@{}}
+\toprule
+Setting & Leader & Evidence \\
+\midrule
+Market hours, index and metals & CME & first on 100\% of market-days, by 550--900\,ms; HL ILS 0.07--0.39 \\
+Market hours, stocks & New York & in all 31 pairs at 1-min frequency \\
+Weeknights & NY pre-market & weight 0.84 against 0.16 for HL at 09:29 \\
+Weekends, index and silver & Hyperliquid & $R^2$ 0.63--0.78; slope 0.55--0.72 (0.72--0.90 against first-minute prices) \\
+Weekends and holidays, stocks & Hyperliquid, partly & $R^2$ 0.24 (0.14 before the CME reopens; holidays 0.23); slope 0.70 (holidays 0.60) \\
+Cross-section & where NY is thin & HL weight falls with NY volume ($p<0.001$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Three implications follow. First, a market that trades through the weekend does impound weekend information, which bears on the debate about extending trading hours for US stocks. Second, the noise matters for anyone who marks, margins or hedges positions at weekend perpetual prices: on average only 55--72\% of a weekend move survives the reopen. Third, during the week a 24/7 venue mainly adds access, not information.
+
+The evidence covers ten months (seven for the S\&P~500 perpetual), 24--38 clean weekends per market, and trades rather than quotes. A longer sample, order-book quotes and oracle prints are the natural next steps. Further details are available from the author.
+
+%% ===========================================================================
+\section*{CRediT authorship contribution statement}
+\textbf{Gregor Albiez:} Conceptualization, Methodology, Software, Data curation, Formal analysis, Visualization, Writing -- original draft, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
+
+\section*{Data availability}
+{\raggedright The Hyperliquid fills are freely available from Hydromancer's Reservoir dataset (Amazon S3, requester pays). The Binance prices in Section~4 come from Binance's public API. The CME and US equity data come from a commercial data set and are not included. The code is available at \url{https://github.com/grzresearch/Price-Discovery-in-24-7-Equity-Perpetuals}.\par}
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+During the preparation of this work the author used Claude (Anthropic) to write and run analysis code, draft and edit the text, check references and draw the figures. After using this tool, the author reviewed and edited the content as needed and takes full responsibility for the content of the publication.
+
+%% ===========================================================================
+%% References on a page of their own
+\clearpage
+\bibliographystyle{elsarticle-harv}
+\bibliography{refs}
+
+\end{document}

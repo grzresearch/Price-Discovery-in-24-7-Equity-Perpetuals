@@ -1,0 +1,32 @@
+# Whitelist: everything is ignored unless listed below.
+# The market data (ZIP archives, marketdb/data, market.duckdb) and all results stay local.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/requirements.txt
+!/paper/
+!/marketdb/
+
+# marketdb: code and documentation only
+/marketdb/*
+!/marketdb/README.md
+!/marketdb/marketdb.py
+!/marketdb/build/
+/marketdb/build/*
+!/marketdb/build/*.py
+
+# paper: analysis scripts, checks and the LaTeX paper (no results, data or drafts)
+/paper/*
+!/paper/*.py
+!/paper/checks/
+!/paper/latex_story/
+/paper/latex_story/*
+!/paper/latex_story/paper_story.tex
+!/paper/latex_story/paper_story.pdf
+!/paper/latex_story/refs.bib
+!/paper/latex_story/make_story_figures.py
+!/paper/latex_story/f[1-6]_*.pdf
+
+__pycache__/
+*.pyc
